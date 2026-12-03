@@ -7,7 +7,7 @@ import { AREA, loadLayer, fetchJson, rows, analysisUrl } from "../src/atlas/lib/
 import { AIR_POLLUTANTS, ATMO_SERVICE, loadAirStations } from "../src/atlas/lib/atmo-stations.ts";
 import { loadBathingHistory } from "../src/atlas/lib/bathing-water-source.ts";
 import { loadRiverAssessments, RIVER_EXPORT_URL } from "../src/atlas/lib/river-assessments-source.ts";
-import { loadRoadTraffic, roadTrafficUrl } from "../src/atlas/lib/road-traffic-source.ts";
+import { keepArchivedTrafficYears, loadRoadTraffic, roadTrafficUrl } from "../src/atlas/lib/road-traffic-source.ts";
 import { loadIndustrialEmissions, IREP_CATALOGUE_URL } from "../src/atlas/lib/industrial-emissions-source.ts";
 import { loadGroundwaterCatalogue } from "../src/atlas/lib/groundwater-source.ts";
 import { loadGroundwaterAnalyses, GROUNDWATER_SOURCE } from "../src/atlas/lib/groundwater.ts";
@@ -133,7 +133,7 @@ await Promise.all(Array.from({ length: 3 }, async () => {
     await update(`groundwater-${station.id.toLowerCase()}`, "water", 24, GROUNDWATER_SOURCE, () => loadGroundwaterAnalyses(station, AbortSignal.timeout(600000)), (data) => { if (!Array.isArray(data.analyses) || data.more || data.total !== data.analyses.length) throw new Error("Incomplete analyses"); }, 'analyses');
   }
 }));
-await update("traffic", "annual", 24 * 30, roadTrafficUrl(), loadRoadTraffic);
+await update("traffic", "annual", 24 * 30, roadTrafficUrl(), async () => keepArchivedTrafficYears(await loadRoadTraffic(), (await readJson("public/data/traffic.json", null))?.data));
 await update("emissions", "annual", 24 * 30, IREP_CATALOGUE_URL, loadIndustrialEmissions);
 await update("georisques", "georisques", 24, "https://www.georisques.gouv.fr/services", loadGeorisques, (data) => {
   valid(data);

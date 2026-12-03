@@ -9,7 +9,8 @@ export interface RoadTrafficSegment {
   history?: { year: number; vehicles: number | null; heavyVehiclesPercent: number | null }[];
 }
 export interface RoadTrafficData { segments: RoadTrafficSegment[]; year: number | null; fetchedAt: string | null; error?: string }
-export const TRAFFIC_SOURCE_URL = "https://www.data.gouv.fr/datasets/trafic-routier-en-haute-savoie";
+// The préfecture page hosting DDT74's yearly map (the imported source) and its PDF maps.
+export const TRAFFIC_SOURCE_URL = "https://www.haute-savoie.gouv.fr/Actions-de-l-Etat/Votre-departement/Deplacements/Trafic-routier";
 // Display classes, not pollution, safety, or congestion thresholds.
 export const TRAFFIC_BANDS = [
   { max: 2500, label: "Moins de 2 500", color: "#15803d" },

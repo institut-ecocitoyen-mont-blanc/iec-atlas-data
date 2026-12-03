@@ -73,7 +73,7 @@ Les fichiers gardent une petite propriété `data` compatible avec les anciennes
 - **Indices Atmo** : toute la table communale accessible, indépendamment de la fenêtre veille/aujourd’hui/demain utilisée pour colorer les pins.
 - **Baignade** : toutes les saisons du sélecteur officiel de chaque site (2022–2026 lors du contrôle), pas seulement deux saisons. Les saisons déjà archivées restent conservées si elles disparaissent du sélecteur. Une découverte ou une saison indisponible ne remplace pas le dernier export complet.
 - **IREP** : toutes les archives annuelles annoncées depuis 2003, conservées sous `emissions-<année>` ; le résumé courant garde sa clé `emissions`.
-- **Trafic** : toutes les colonnes annuelles TMJA/poids lourds du WFS sont conservées dans `segments[].history` ; le résumé et la géométrie continuent de représenter l’édition actuelle du fournisseur, pas une reconstitution des tracés historiques.
+- **Trafic** : depuis décembre 2026, source = carte annuelle « Trafic routier » de la DDT74 publiée sur la [page de la préfecture](https://www.haute-savoie.gouv.fr/Actions-de-l-Etat/Votre-departement/Deplacements/Trafic-routier) (édition 2025, un an d’avance sur le WFS du catalogue). L’importeur choisit la dernière édition dans les capacités WFS (couches `Trafic_tous_ve_hicules_AAAA` et `Trafic_poids_lourds_AAAA`). Toutes les colonnes annuelles qu’elle publie (2015 et suivantes) sont conservées dans `segments[].history`, avec la part de poids lourds calculée depuis les TMJA du même point. Les années plus anciennes de l’ancien export (1998, 2007–2014) sont reprises pour le même identifiant de tronçon ; une part archivée de 0 % y devient inconnue. Le résumé et la géométrie représentent l’édition actuelle, pas une reconstitution des tracés historiques. Si la préfecture publie une nouvelle carte sous un autre identifiant, l’import échoue et le dernier export valide reste publié : mettre à jour `TRAFFIC_WFS`.
 - **Évaluations AERMC** : toutes les lignes/années de l’export courant sont conservées dans `history`, distinctes du dernier état par station.
 - **Modèles Atmo** : découverte des éditions WMS disponibles pour les indicateurs annuels PM₂.₅/PM₁₀/NO₂ et dépassements O₃ ; archive du rendu local et de sa propre légende. Ni assimilation des périodes O₃ ni réutilisation de la légende 2025 pour une autre édition. Ce sont toujours des rendus, pas des grilles numériques GeoTIFF.
 - **Cerema et achats de pesticides** : tous les mois/années exposés par leurs sources, sans restriction de période côté achats.
@@ -95,7 +95,7 @@ Le groupe manuel `bathing` force uniquement les pages de baignade. Le portail pe
 | Eau potable | Hub’Eau, réseaux de distribution et contrôles ARS |
 | Baignade | Portail du ministère de la Santé, toutes les saisons disponibles |
 | Eaux souterraines | Hub’Eau / ADES, catalogue et analyses vérifiées |
-| Trafic | DDT74 / GeoIDE, géométrie et moyenne annuelle |
+| Trafic | DDT74, carte annuelle de la préfecture (GeoIDE Carto2), géométrie, moyenne annuelle et poids lourds |
 | Rejets industriels | Archives annuelles IREP, établissements locaux |
 
 Le flux Atmo existant peut être historique : cette migration automatise le transport sans prétendre réparer la fraîcheur des observations. Évaluer le flux national LCSQA séparément. Les fichiers IREP nationaux sont téléchargés temporairement, pas archivés ici. Les résultats Institut fictifs ne font pas partie de ce dépôt.

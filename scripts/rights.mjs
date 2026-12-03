@@ -45,6 +45,11 @@ export function rightsForDataset(key) {
     metadata: ["https://www.data.gouv.fr/datasets/cartographie-nationale-des-pratiques-declairage-nocturne"],
     transformations: "Extraction des dix communes CCPMB, radiance mensuelle et dates estimées de changement. Pas de données infracommunales.",
   };
+  if (key === "traffic") return {
+    license: OPEN_LICENSE, attribution: "DDT de Haute-Savoie · comptages des gestionnaires routiers · carte « Trafic routier » de la préfecture",
+    metadata: ["https://www.haute-savoie.gouv.fr/Actions-de-l-Etat/Votre-departement/Deplacements/Trafic-routier", "https://www.data.gouv.fr/datasets/trafic-routier-en-haute-savoie"],
+    transformations: "Tronçons des routes A40, D1205, D909, D1212, D13, D39, D902, D339 et N205 découpés aux dix communes CCPMB. Moyennes journalières annuelles (TMJA) de l’édition la plus récente ; part de poids lourds calculée à partir des TMJA poids lourds et tous véhicules du même point de comptage, arrondie à 0,1 %. Comptages manquants laissés à null, jamais repris d’une autre année ou d’un tronçon voisin. Années antérieures à 2015 conservées depuis l’ancien export du catalogue.",
+  };
   if (key === "pesticide-purchases") return {
     license: OPEN_LICENSE, attribution: "OFB · BNV-D · Agences de l’eau / Hub’Eau — achats de substances actives",
     metadata: ["https://www.data.gouv.fr/dataservices/hubeau-vente-et-achat-de-produits-phytopharmaceutiques"],
