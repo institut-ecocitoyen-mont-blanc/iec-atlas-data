@@ -4,9 +4,10 @@ on:
     branches: [main]
     paths-ignore: ['public/**']
   schedule:
-    # Two opportunities per hour; importer UTC buckets prevent duplicate requests.
-    # GitHub schedules remain best-effort, not a guaranteed hourly clock.
-    - cron: '27,57 * * * *'
+    # Fallback: the Cloudflare Worker iec-atlas-import-trigger dispatches this
+    # workflow at :50 each hour, as GitHub schedules are best-effort. Run after
+    # Geod'air publishes (~:45): an earlier run uses up the hour's import slot.
+    - cron: '50 * * * *'
   workflow_dispatch:
     inputs:
       mode:
