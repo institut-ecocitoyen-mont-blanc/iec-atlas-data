@@ -39,13 +39,14 @@ test("daily fallback adds only requested stations and preserves sampling period 
       ? [row({ code_station: "ET00909", nom_station: "Passy Chedde", validite: "f" }), row({ code_station: "FR33236", nom_station: "Sallanches Régie", validite: "t" })]
       : [row(), row({ code_station: "FR33232" })]).map((attributes) => ({ attributes })) });
   });
-  const stations = await loadAirStations("pm10", bounds, new AbortController().signal);
+  const stations = await loadAirStations("pm25", bounds, new AbortController().signal);
   assert.equal(stations.length, 3);
   assert.ok(!stations.some((s) => s.id === "FR33232"));
   assert.equal(stations.find((s) => s.id === "FR33220").period, "hourly");
   assert.equal(stations.find((s) => s.id === "ET00909").period, "daily");
   assert.equal(stations.find((s) => s.id === "ET00909").readings[0].validation, "f");
-  assert.equal(combineAirStations({ pm10: { stations } }).length, 3);
+  assert.equal(stations.find((s) => s.id === "ET00909").readings[0].value, null);
+  assert.equal(combineAirStations({ pm25: { stations } }).length, 3);
   assert.match(calls[1].searchParams.get("where"), /FR33236.*ET00909/);
   assert.match(calls[1].searchParams.get("outFields"), /validite/);
   assert.ok(!calls[1].searchParams.get("outFields").includes("statut_valid"));
@@ -66,9 +67,33 @@ test("daily fallback does not replace available hourly histories", async (t) => 
 test("failure of the daily feed does not discard working hourly data", async (t) => {
   let calls = 0;
   t.mock.method(globalThis, "fetch", async () => ++calls === 1 ? Response.json({ features: [{ attributes: row() }] }) : Response.json({ error: {} }));
-  const stations = await loadAirStations("pm10", bounds, new AbortController().signal);
+  const stations = await loadAirStations("pm25", bounds, new AbortController().signal);
   assert.equal(stations.length, 1);
   assert.equal(stations[0].id, "FR33220");
+});
+
+test("daily PM10 is dated on the measured day, and an invalid day is missing rather than zero", async (t) => {
+  t.mock.timers.enable({ apis: ["Date"], now: Date.parse("2026-12-28T14:00:00Z") });
+  // Real answer, 28 December 2026: labels one day early, each Passy Chedde row sent twice.
+  const chedde = { code_station: "ET00909", nom_station: "Passy Chedde", x_wgs84: 6.724834, y_wgs84: 45.927994, unite: "µg/m³" }, sallanches = { code_station: "FR33236", nom_station: "Sallanches Régie", x_wgs84: 6.641259, y_wgs84: 45.932596, unite: "µg/m³" };
+  const rows = [{ ...sallanches, date: "2026-12-27Z", valeur: 0, validite: false }, { ...sallanches, date: "2026-12-26Z", valeur: 30.2, validite: true }, { ...chedde, date: "2026-12-26Z", valeur: 19.6, validite: true }, { ...chedde, date: "2026-12-26Z", valeur: 19.6, validite: true }];
+  const answer = (features, numberMatched = features.length) => async () => Response.json({ numberMatched, features: features.map((properties) => ({ properties })) });
+  const mock = t.mock.method(globalThis, "fetch", answer(rows));
+  const load = () => loadAirStations("pm10", bounds, new AbortController().signal);
+  const stations = await load();
+  const url = new URL(mock.mock.calls[0].arguments[0]);
+  assert.equal(url.hostname, "sig.atmo-auvergnerhonealpes.fr");
+  assert.match(url.searchParams.get("CQL_FILTER"), /FR33236.*ET00909/);
+  const [passyChedde, regie] = stations;
+  assert.deepEqual(stations.map((s) => [s.id, s.period]), [["ET00909", "daily"], ["FR33236", "daily"]]);
+  assert.equal(passyChedde.readings.length, 1);
+  assert.deepEqual(regie.readings.map((r) => [new Date(r.time).toISOString(), r.value, r.validation]), [["2026-12-27T00:00:00.000Z", 30.2, "t"], ["2026-12-28T00:00:00.000Z", null, "f"]]);
+  assert.equal(latestAirValue(regie).value, 30.2);
+
+  mock.mock.mockImplementation(answer([{ ...sallanches, date: "2026-12-28Z", valeur: 12, validite: true }]));
+  await assert.rejects(load(), /Dates journalières inattendues/);
+  mock.mock.mockImplementation(answer(rows, 900));
+  await assert.rejects(load(), /incomplètes/);
 });
 
 test("daily charts connect consecutive days but break across missing days", () => {
@@ -101,7 +126,7 @@ test("charts break across null readings, missing hours and unit changes", () => 
 });
 
 test("pollutants target distinct verified service layers", () => {
-  for (const [pollutant, layer] of [["pm25", 2], ["pm10", 4], ["no2", 1], ["o3", 3]]) {
+  for (const [pollutant, layer] of [["pm25", 2], ["pm10", 4], ["no2", 3], ["o3", 1]]) {
     const url = new URL(airQueryUrl(pollutant, bounds, 2000));
     assert.ok(url.pathname.endsWith(`/${layer}/query`));
     assert.equal(url.searchParams.get("resultOffset"), "2000");

@@ -4,7 +4,7 @@ import { openStore, isDue, readJson } from "./store.mjs";
 import { fetchAllPollutionSites, SPREADSHEET_URL } from "../src/lib/google-sheets.ts";
 import { clipAtlasInventory } from "../src/atlas/lib/atlas-inventory.ts";
 import { AREA, loadLayer, fetchJson, rows, analysisUrl } from "../src/atlas/lib/environmental-layers.ts";
-import { AIR_POLLUTANTS, ATMO_SERVICE, loadAirStations } from "../src/atlas/lib/atmo-stations.ts";
+import { AIR_POLLUTANTS, ATMO_DAILY_PM10_WFS, ATMO_SERVICE, loadAirStations } from "../src/atlas/lib/atmo-stations.ts";
 import { loadBathingHistory } from "../src/atlas/lib/bathing-water-source.ts";
 import { loadRiverAssessments, RIVER_EXPORT_URL } from "../src/atlas/lib/river-assessments-source.ts";
 import { keepArchivedTrafficYears, loadRoadTraffic, roadTrafficUrl } from "../src/atlas/lib/road-traffic-source.ts";
@@ -46,7 +46,7 @@ globalThis.fetch = (url, init = {}) => upstreamFetch(url, { ...init, signal: Abo
 
 await update("inventory", "hourly", 1, SPREADSHEET_URL, async () => clipAtlasInventory(await fetchAllPollutionSites()), (data) => { valid(data); nonempty(data.sites); });
 for (const { id } of AIR_POLLUTANTS) {
-  await update(`air-${id}`, "hourly", 1, ATMO_SERVICE, () => loadAirStations(id, AREA, signal()), nonempty);
+  await update(`air-${id}`, "hourly", 1, id === "pm10" ? ATMO_DAILY_PM10_WFS : ATMO_SERVICE, () => loadAirStations(id, AREA, signal()), nonempty);
 }
 // Poll hourly for the daily publication and its corrections, including tomorrow's forecast.
 await update("atmo-index", "hourly", 1, ATMO_INDEX_WFS, () => loadAtmoIndex(), data => { valid(data); nonempty(data.records); });

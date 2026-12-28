@@ -90,7 +90,7 @@ Le groupe manuel `bathing` force uniquement les pages de baignade. Le portail pe
 | Jeu | Fournisseur / format |
 |---|---|
 | Inventaire | Google Sheet validé par l’Institut |
-| Air | Atmo AURA ArcGIS horaire, complément journalier Sallanches Régie / Passy Chedde |
+| Air | Atmo AURA ArcGIS horaire (figé par Atmo depuis le 6 novembre 2026) ; PM10 journalières Sallanches Régie / Passy Chedde via le serveur WFS d’Atmo |
 | Cours d’eau | Hub’Eau / Naïades ; évaluations officielles AERMC via export CSV |
 | Eau potable | Hub’Eau, réseaux de distribution et contrôles ARS |
 | Baignade | Portail du ministère de la Santé, toutes les saisons disponibles |
